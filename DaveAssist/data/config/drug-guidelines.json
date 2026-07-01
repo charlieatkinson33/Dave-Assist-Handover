@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "drugs": [
+    {
+      "id": "propofol",
+      "name": "Propofol",
+      "rules": [
+        {
+          "id": "propofol-induction-adult",
+          "label": "Induction dose (adult)",
+          "age_group": "adult",
+          "route": "iv",
+          "context": "induction",
+          "mg_per_kg": 2.0,
+          "max_single_dose_mg": 250.0,
+          "rounding_step_mg": 5.0
+        },
+        {
+          "id": "propofol-induction-child",
+          "label": "Induction dose (child)",
+          "age_group": "child",
+          "route": "iv",
+          "context": "induction",
+          "mg_per_kg": 2.5,
+          "max_single_dose_mg": 250.0,
+          "rounding_step_mg": 5.0
+        }
+      ]
+    },
+    {
+      "id": "ketamine",
+      "name": "Ketamine",
+      "rules": [
+        {
+          "id": "ketamine-induction-adult",
+          "label": "Induction dose (adult)",
+          "age_group": "adult",
+          "route": "iv",
+          "context": "induction",
+          "mg_per_kg": 1.5,
+          "max_single_dose_mg": 200.0,
+          "rounding_step_mg": 5.0
+        },
+        {
+          "id": "ketamine-induction-child",
+          "label": "Induction dose (child)",
+          "age_group": "child",
+          "route": "iv",
+          "context": "induction",
+          "mg_per_kg": 2.0,
+          "max_single_dose_mg": 200.0,
+          "rounding_step_mg": 5.0
+        }
+      ]
+    },
+    {
+      "id": "fentanyl",
+      "name": "Fentanyl",
+      "rules": [
+        {
+          "id": "fentanyl-analgesia-adult",
+          "label": "Analgesia dose (adult)",
+          "age_group": "adult",
+          "route": "iv",
+          "context": "analgesia",
+          "mg_per_kg": 0.001,
+          "max_single_dose_mg": 0.2,
+          "rounding_step_mg": 0.005
+        },
+        {
+          "id": "fentanyl-analgesia-child",
+          "label": "Analgesia dose (child)",
+          "age_group": "child",
+          "route": "iv",
+          "context": "analgesia",
+          "mg_per_kg": 0.001,
+          "max_single_dose_mg": 0.1,
+          "rounding_step_mg": 0.005
+        }
+      ]
+    }
+  ]
+}

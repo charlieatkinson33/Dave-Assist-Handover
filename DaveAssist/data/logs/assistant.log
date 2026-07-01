@@ -1,0 +1,201 @@
+2026-03-20T09:07:09Z assistant_started
+2026-03-20T09:16:49Z assistant_started
+2026-03-20T09:17:10Z assistant_started
+2026-03-20T11:27:16Z assistant_started
+2026-03-20T11:27:55Z dose_calculated_drug drug=propofol weight_kg=75.0 age_group=adult
+2026-03-20T12:15:08Z assistant_started
+2026-03-20T12:27:52Z assistant_started
+2026-03-20T12:31:54Z assistant_started
+2026-03-20T12:33:52Z assistant_started
+2026-03-20T12:33:59Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T12:34:04Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T12:35:12Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T12:35:16Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T12:36:04Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T12:36:07Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T13:18:41Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T13:18:47Z intent phrase='show me als algorithm' score=0.91 id=advanced-life-support
+2026-03-20T13:19:35Z dose_calculated_drug drug=propofol weight_kg=76.0 age_group=adult
+2026-03-20T13:19:53Z dose_calculated_drug drug=propofol weight_kg=23.0 age_group=adult
+2026-03-20T13:21:47Z intent phrase='show me the MONEY' score=0.62 id=advanced-life-support
+2026-03-20T13:21:48Z intent phrase='show me the MONEY' score=0.62 id=advanced-life-support
+2026-03-20T13:21:56Z intent phrase='hello mush' score=0.34 id=none
+2026-03-20T13:21:57Z intent phrase='hello mush' score=0.34 id=none
+2026-03-20T13:21:59Z intent phrase='show' score=0.33 id=none
+2026-03-20T13:22:00Z intent phrase='show' score=0.33 id=none
+2026-03-20T13:22:03Z intent phrase='show me' score=0.44 id=none
+2026-03-20T13:22:06Z intent phrase='show me the' score=0.61 id=advanced-life-support
+2026-03-26T08:34:45Z assistant_started
+2026-03-26T08:35:09Z intent phrase='show me the' score=0.33 id=none
+2026-03-26T08:35:11Z intent phrase='show me the MONEY' score=0.33 id=none
+2026-03-26T08:40:02Z keyword_uploaded file=yes-mush_en_windows_v4_0_0.ppn
+2026-03-26T08:40:22Z settings_updated
+2026-03-26T08:57:01Z assistant_started
+2026-03-26T08:57:53Z keyword_uploaded file=yes-mush_en_windows_v4_0_0.ppn
+2026-03-26T08:57:56Z settings_updated
+2026-03-26T09:10:31Z assistant_started
+2026-03-26T09:10:31Z voice_listener_started
+2026-03-26T09:10:42Z wake_word_detected
+2026-03-26T09:10:55Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T09:10:55Z clarification_requested id=advanced-life-support
+2026-03-26T09:11:02Z wake_word_detected
+2026-03-26T09:11:07Z transcribed text='adults.'
+2026-03-26T09:11:07Z clarification_resolved id=advanced-life-support audience=adult source=voice
+2026-03-26T09:59:42Z assistant_started
+2026-03-26T09:59:42Z voice_listener_started
+2026-03-26T10:00:48Z assistant_started
+2026-03-26T10:00:48Z voice_listener_started
+2026-03-26T10:00:52Z settings_updated
+2026-03-26T10:01:02Z settings_updated
+2026-03-26T10:01:04Z settings_updated
+2026-03-26T10:01:10Z assistant_started
+2026-03-26T10:01:10Z voice_listener_started
+2026-03-26T10:02:08Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:02:09Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:03:56Z assistant_started
+2026-03-26T10:03:56Z voice_listener_started
+2026-03-26T10:04:01Z intent phrase='als algorithm' score=1.00 id=advanced-life-support
+2026-03-26T10:04:02Z intent phrase='als algorithm' score=1.00 id=advanced-life-support
+2026-03-26T10:04:43Z assistant_started
+2026-03-26T10:04:43Z voice_listener_started
+2026-03-26T10:09:27Z assistant_started
+2026-03-26T10:09:27Z voice_listener_started
+2026-03-26T10:09:40Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:09:41Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:09:46Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:09:46Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:28:40Z assistant_started
+2026-03-26T10:28:40Z voice_listener_started
+2026-03-26T10:28:42Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:40:30Z assistant_started
+2026-03-26T10:40:30Z voice_listener_started
+2026-03-26T10:40:39Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:47:59Z assistant_started
+2026-03-26T10:47:59Z voice_listener_started
+2026-03-26T10:48:05Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:52:35Z assistant_started
+2026-03-26T10:52:35Z voice_listener_started
+2026-03-26T10:52:45Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:54:58Z assistant_started
+2026-03-26T10:54:58Z voice_listener_started
+2026-03-26T10:55:02Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:55:03Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T10:56:56Z assistant_started
+2026-03-26T10:56:56Z voice_listener_started
+2026-03-26T10:57:01Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:58:30Z assistant_started
+2026-03-26T10:58:31Z voice_listener_started
+2026-03-26T10:58:36Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T10:59:13Z assistant_started
+2026-03-26T10:59:13Z voice_listener_started
+2026-03-26T10:59:17Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T11:09:19Z assistant_started
+2026-03-26T11:09:19Z voice_listener_started
+2026-03-26T11:09:23Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T11:12:49Z wake_word_detected
+2026-03-26T11:12:59Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T11:12:59Z clarification_requested id=advanced-life-support
+2026-03-26T11:13:07Z assistant_started
+2026-03-26T11:13:07Z voice_listener_started
+2026-03-26T11:13:11Z wake_word_detected
+2026-03-26T11:13:21Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T11:13:21Z clarification_requested id=advanced-life-support
+2026-03-26T11:13:26Z wake_word_detected
+2026-03-26T11:13:32Z transcribed text='adult'
+2026-03-26T11:13:32Z clarification_resolved id=advanced-life-support audience=adult source=voice
+2026-03-26T11:13:48Z wake_word_detected
+2026-03-26T11:13:53Z transcribed text="I said you've got to change that word."
+2026-03-26T11:13:53Z intent_unmatched transcript="I said you've got to change that word." score=0.38
+2026-03-26T11:14:26Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T11:21:05Z intent phrase='show me blan b' score=0.30 id=none
+2026-03-26T11:21:11Z intent phrase='plan a' score=0.32 id=none
+2026-03-26T11:21:14Z intent phrase='ati' score=0.33 id=none
+2026-03-26T11:21:17Z intent phrase='cannot ati' score=0.43 id=none
+2026-03-26T11:21:23Z intent phrase='ati-inappropriate' score=0.47 id=none
+2026-03-26T13:13:01Z assistant_started
+2026-03-26T13:13:01Z voice_listener_started
+2026-03-26T13:13:21Z wake_word_detected
+2026-03-26T13:13:34Z transcribed text='with a difficult AO algorithm.'
+2026-03-26T13:13:34Z intent_matched id=cico-difficult-airway score=0.76
+2026-03-26T13:13:48Z wake_word_detected
+2026-03-26T13:13:53Z transcribed text='show me the ATI guidelines.'
+2026-03-26T13:13:53Z navigate action=next transcript='show me the ATI guidelines.'
+2026-03-26T14:56:07Z assistant_started
+2026-03-26T14:56:07Z voice_listener_started
+2026-03-26T14:56:14Z wake_word_detected
+2026-03-26T14:56:24Z transcribed text='Show me the LS algorithm.'
+2026-03-26T14:56:24Z navigate action=next transcript='Show me the LS algorithm.'
+2026-03-26T14:56:37Z intent phrase='cico' score=1.00 id=cico-difficult-airway
+2026-03-26T14:56:43Z wake_word_detected
+2026-03-26T14:56:48Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T14:56:48Z navigate action=next transcript='Show me the ALS algorithm.'
+2026-03-26T14:57:00Z voice_listener_stopped
+2026-03-26T14:57:07Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T14:57:08Z intent phrase='show me als algorithm' score=0.76 id=advanced-life-support
+2026-03-26T15:04:47Z assistant_started
+2026-03-26T15:04:48Z voice_listener_started
+2026-03-26T15:04:56Z wake_word_detected
+2026-03-26T15:05:06Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T15:05:06Z navigate action=next transcript='Show me the ALS algorithm.'
+2026-03-26T15:05:57Z assistant_started
+2026-03-26T15:05:57Z voice_listener_started
+2026-03-26T15:06:00Z wake_word_detected
+2026-03-26T15:06:10Z transcribed text='show me the difficult airway algorithm'
+2026-03-26T15:06:10Z navigate action=next transcript='show me the difficult airway algorithm'
+2026-03-26T15:06:15Z wake_word_detected
+2026-03-26T15:06:20Z transcribed text='Difficult airwear.'
+2026-03-26T15:06:20Z intent_matched id=cico-difficult-airway score=0.91
+2026-03-26T15:06:23Z wake_word_detected
+2026-03-26T15:06:28Z transcribed text='Show me the difficult airway.'
+2026-03-26T15:06:28Z navigate action=next transcript='Show me the difficult airway.'
+2026-03-26T15:06:36Z wake_word_detected
+2026-03-26T15:06:41Z transcribed text='CAN-ATI'
+2026-03-26T15:06:41Z intent_matched id=cico-difficult-airway score=1.00
+2026-03-26T15:06:44Z wake_word_detected
+2026-03-26T15:06:49Z transcribed text='Go back.'
+2026-03-26T15:06:49Z navigate action=back transcript='Go back.'
+2026-03-26T15:06:52Z wake_word_detected
+2026-03-26T15:06:57Z transcribed text='Exit.'
+2026-03-26T15:06:57Z navigate action=home transcript='Exit.'
+2026-03-26T15:07:03Z wake_word_detected
+2026-03-26T15:07:08Z transcribed text='Cancel.'
+2026-03-26T15:07:08Z navigate action=home transcript='Cancel.'
+2026-03-26T15:07:18Z wake_word_detected
+2026-03-26T15:07:23Z transcribed text='ALS'
+2026-03-26T15:07:23Z clarification_requested id=advanced-life-support
+2026-03-26T15:07:45Z assistant_started
+2026-03-26T15:07:46Z voice_listener_started
+2026-03-26T15:07:48Z wake_word_detected
+2026-03-26T15:07:58Z transcribed text='ALS'
+2026-03-26T15:07:58Z clarification_requested id=advanced-life-support
+2026-03-26T15:08:02Z wake_word_detected
+2026-03-26T15:08:07Z transcribed text='Adults.'
+2026-03-26T15:08:07Z clarification_resolved id=advanced-life-support audience=adult source=voice
+2026-03-26T15:08:09Z wake_word_detected
+2026-03-26T15:08:14Z transcribed text='Exit.'
+2026-03-26T15:08:14Z navigate action=home transcript='Exit.'
+2026-03-26T15:08:32Z wake_word_detected
+2026-03-26T15:08:37Z transcription_error error='Whisper returned no text'
+2026-03-26T15:08:38Z wake_word_detected
+2026-03-26T15:08:43Z transcription_error error='Whisper returned no text'
+2026-03-26T15:08:55Z assistant_started
+2026-03-26T15:08:55Z voice_listener_started
+2026-03-26T15:08:59Z wake_word_detected
+2026-03-26T15:09:09Z transcribed text='Show me the ALS algorithm.'
+2026-03-26T15:09:09Z navigate action=next transcript='Show me the ALS algorithm.'
+2026-07-01T08:56:54Z assistant_started
+2026-07-01T08:56:54Z voice_listener_started
+2026-07-01T08:56:56Z listener_error error='Initialization failed:\n  [0] b5abd58 00000136: e390eff\n  [1] b5abd58 00000136: 3a359e9\n  [2] b5abd58 00000136: ee6ef30'
+2026-07-01T08:57:30Z intent phrase='advanced life support' score=1.00 id=advanced-life-support
+2026-07-01T08:57:30Z dose_calculated_drug drug=propofol weight_kg=70.0 age_group=adult
+2026-07-01T08:57:30Z voice_listener_started
+2026-07-01T08:57:31Z listener_error error='Initialization failed:\n  [0] b5abd58 00000136: e390eff\n  [1] b5abd58 00000136: 3a359e9\n  [2] b5abd58 00000136: ee6ef30'
+2026-07-01T08:57:31Z voice_listener_stopped
+2026-07-01T08:58:18Z intent phrase='advanced life support' score=1.00 id=advanced-life-support
+2026-07-01T08:58:18Z dose_calculated_drug drug=propofol weight_kg=70.0 age_group=adult
+2026-07-01T08:58:18Z voice_listener_started
+2026-07-01T08:58:20Z listener_error error='Initialization failed:\n  [0] b5abd58 00000136: e390eff\n  [1] b5abd58 00000136: 3a359e9\n  [2] b5abd58 00000136: ee6ef30'
+2026-07-01T08:58:20Z voice_listener_stopped
+2026-07-01T08:59:26Z assistant_started
+2026-07-01T08:59:59Z intent phrase='advanced life support' score=1.00 id=advanced-life-support
+2026-07-01T08:59:59Z dose_calculated_drug drug=propofol weight_kg=70.0 age_group=adult

@@ -1,0 +1,19 @@
+{
+  "assistant": {
+    "wake_word_enabled": true,
+    "wake_word_sensitivity": 0.5,
+    "wake_word_keyword_path": "keywords/yes-mush_en_windows_v4_0_0.ppn",
+    "porcupine_access_key": "w9LDT/ncpc+ssQvuQkyhJuUy0PFvWhQQfk6Jz3uB1qTlHbBOLJc8dw==",
+    "utterance_seconds": 4.0,
+    "auto_start_listener": true
+  },
+  "stt": {
+    "model": "small.en"
+  },
+  "calculator": {
+    "enabled": true,
+    "default_weight_kg": 70.0,
+    "max_single_dose_mg": 1000.0,
+    "rounding_step_mg": 5.0
+  }
+}

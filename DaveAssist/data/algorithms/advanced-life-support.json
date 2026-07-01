@@ -1,0 +1,25 @@
+{
+  "id": "advanced-life-support",
+  "title": "Advanced Life Support (ALS)",
+  "version": "1.0",
+  "approved_on": "2026-03-20",
+  "aliases": [
+    "als",
+    "advanced life support",
+    "als algorithm"
+  ],
+  "requires_audience": true,
+  
+  "media": [
+    {
+      "filename": "als-adult.png",
+      "title": "ALS Adult Algorithm",
+      "audience": "adult"
+    },
+    {
+      "filename": "als-child.png",
+      "title": "ALS Pediatric Algorithm",
+      "audience": "child"
+    }
+  ]
+}

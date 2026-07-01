@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Algorithm Manager — DaveAssist</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Arial, sans-serif; margin: 1.25rem; max-width: 980px; }
+    h1, h2 { margin: 0.2rem 0 0.7rem; }
+    p { margin: 0.4rem 0; }
+    .card { border: 1px solid #d8d8d8; border-radius: 10px; padding: 1rem; background: #fff; margin-bottom: 1rem; }
+    .hint { color: #555; font-size: 0.95rem; }
+    .error { color: #b00020; font-weight: 600; }
+    .actions { display: flex; gap: 0.5rem; align-items: center; }
+    button, .btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid #888;
+      background: #f1f1f1;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+      color: inherit;
+      display: inline-block;
+    }
+    .primary { background: #1f6feb; color: white; border-color: #1f6feb; }
+    .danger { background: #b00020; color: white; border-color: #b00020; }
+    .sm { padding: 0.35rem 0.65rem; font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { text-align: left; border-bottom: 2px solid #d8d8d8; padding: 0.5rem 0.6rem; font-size: 0.95rem; }
+    tbody tr { border-bottom: 1px solid #ebebeb; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 0.55rem 0.6rem; vertical-align: middle; }
+    .id-cell { font-family: monospace; font-size: 0.88rem; color: #555; }
+    .version-cell { font-size: 0.88rem; color: #555; text-align: center; }
+    .approved-cell { font-size: 0.88rem; color: #555; }
+    #banner {
+      display: none;
+      padding: 0.6rem 1rem;
+      border-radius: 7px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    #banner.ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; display: block; }
+    #banner.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; display: block; }
+
+    #confirm-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    #confirm-modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .modal-box h2 { margin-top: 0; }
+    .modal-actions { display: flex; gap: 0.6rem; margin-top: 1.2rem; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <h1>Algorithm Manager</h1>
+  <p>
+    <a href="{{ url_for('index') }}">Home</a> &nbsp;|&nbsp;
+    <a href="{{ url_for('settings_page') }}">Settings</a>
+  </p>
+
+  <div id="banner"></div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+      <h2 style="margin:0;">Algorithms</h2>
+      <a href="{{ url_for('algorithm_editor_new') }}" class="btn primary">+ New algorithm</a>
+    </div>
+
+    {% if algorithms %}
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>ID</th>
+          <th style="text-align:center;">Version</th>
+          <th>Approved</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="algorithm-table-body">
+        {% for algo in algorithms %}
+        <tr id="row-{{ algo.id }}">
+          <td><strong>{{ algo.title }}</strong></td>
+          <td class="id-cell">{{ algo.id }}</td>
+          <td class="version-cell">{{ algo.version }}</td>
+          <td class="approved-cell">{{ algo.approved_on if algo.approved_on else '—' }}</td>
+          <td>
+            <div class="actions">
+              <a href="{{ url_for('algorithm_editor_edit', algorithm_id=algo.id) }}" class="btn sm">Edit</a>
+              <button class="btn sm danger" onclick="confirmDelete('{{ algo.id }}', '{{ algo.title | replace("'", "\\'") }}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="hint">No algorithms found. <a href="{{ url_for('algorithm_editor_new') }}">Create one</a>.</p>
+    {% endif %}
+  </div>
+
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h2 id="modal-title">Delete algorithm?</h2>
+      <p id="modal-body"></p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let _pendingDeleteId = null;
+
+    function showBanner(msg, isErr) {
+      const el = document.getElementById('banner');
+      el.textContent = msg;
+      el.className = isErr ? 'err' : 'ok';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = ''; el.style.display = 'none'; }, 4000);
+    }
+
+    function confirmDelete(id, title) {
+      _pendingDeleteId = id;
+      document.getElementById('modal-body').textContent =
+        `"${title}" will be permanently removed. This cannot be undone.`;
+      document.getElementById('confirm-modal').classList.add('open');
+      document.getElementById('confirm-delete-btn').focus();
+    }
+
+    function closeModal() {
+      _pendingDeleteId = null;
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+      const id = _pendingDeleteId;
+      closeModal();
+      if (!id) return;
+
+      try {
+        const res = await fetch('/api/algorithm/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ algorithm_id: id })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          const row = document.getElementById(`row-${id}`);
+          if (row) row.remove();
+          const tbody = document.getElementById('algorithm-table-body');
+          if (tbody && tbody.querySelectorAll('tr').length === 0) {
+            tbody.closest('table').replaceWith(
+              Object.assign(document.createElement('p'), {
+                className: 'hint',
+                innerHTML: 'No algorithms found. <a href="{{ url_for("algorithm_editor_new") }}">Create one</a>.'
+              })
+            );
+          }
+          showBanner('Algorithm deleted.', false);
+        } else {
+          showBanner(data.error || 'Delete failed.', true);
+        }
+      } catch (e) {
+        showBanner('Network error — delete failed.', true);
+      }
+    });
+
+    document.getElementById('confirm-modal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>

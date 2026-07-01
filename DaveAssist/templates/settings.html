@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DaveAssist Settings</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Arial, sans-serif; margin: 1.25rem; max-width: 980px; }
+    h1, h2, h3 { margin: 0.2rem 0 0.7rem; }
+    p { margin: 0.4rem 0; }
+    .layout { display: grid; gap: 1rem; }
+    .card { border: 1px solid #d8d8d8; border-radius: 10px; padding: 1rem; background: #fff; }
+    .hint { color: #555; font-size: 0.95rem; }
+    .error { color: #b00020; font-weight: 600; }
+    .status { margin-top: 0.4rem; font-size: 0.95rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.8rem 1rem; }
+    label { display: block; margin-top: 0.5rem; font-weight: 600; }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 0.45rem;
+      margin-top: 0.2rem;
+      border: 1px solid #bcbcbc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-weight: normal;
+    }
+    .dropzone {
+      border: 2px dashed #7d7d7d;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fafafa;
+      text-align: center;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .dropzone.dragover { background: #eef6ff; border-color: #2b6ed2; }
+    .upload-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.8rem; }
+    ul { margin-top: 0.5rem; padding-left: 1.2rem; }
+    .actions { display: flex; gap: 0.5rem; align-items: center; }
+    button { padding: 0.6rem 1rem; border-radius: 7px; border: 1px solid #888; background: #f1f1f1; cursor: pointer; }
+    .primary { background: #1f6feb; color: white; border-color: #1f6feb; }
+  </style>
+</head>
+<body>
+  <h1>Settings</h1>
+  <p><a href="{{ url_for('index') }}">Home</a></p>
+
+  {% if error %}
+  <p class="error">{{ error }}</p>
+  {% endif %}
+
+  <div class="layout">
+    <div class="card">
+      <h2>How this is used</h2>
+      <p class="hint">
+        This page sets local offline behavior. Upload your approved files below, then save settings.
+        Voice flow is: wake word trigger -> capture utterance -> Whisper transcription -> intent match -> algorithm screen.
+      </p>
+
+    <form method="post" class="card">
+      <h2>Runtime settings</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Wake word (Porcupine)</h3>
+          <label><input type="checkbox" name="wake_word_enabled" {% if settings.assistant.wake_word_enabled %}checked{% endif %} /> Enabled</label>
+          <label>Porcupine access key
+            <input type="password" name="porcupine_access_key" value="{{ settings.assistant.porcupine_access_key }}" />
+          </label>
+          <label>Wake word sensitivity
+            <input type="number" name="wake_word_sensitivity" step="0.01" min="0" max="1" value="{{ settings.assistant.wake_word_sensitivity }}" />
+          </label>
+          <label>Utterance capture seconds
+            <input type="number" name="utterance_seconds" step="0.5" min="1" max="15" value="{{ settings.assistant.utterance_seconds }}" />
+          </label>
+          <label>Keyword file path
+            <input type="text" id="wakeWordKeywordPath" name="wake_word_keyword_path" value="{{ settings.assistant.wake_word_keyword_path }}" />
+          </label>
+          <label><input type="checkbox" name="auto_start_listener" {% if settings.assistant.auto_start_listener %}checked{% endif %} /> Auto start listener on app start</label>
+        </div>
+
+        <div>
+          <h3>Whisper (openai-whisper, fully local)</h3>
+          <label>Model name
+            <input type="text" name="whisper_model" value="{{ settings.stt.model }}" />
+            <small>Options: tiny.en, base.en, small.en, medium.en &mdash; downloaded automatically on first use</small>
+          </label>
+        </div>
+
+        <div>
+          <h3>Calculator engine basics</h3>
+          <label><input type="checkbox" name="calculator_enabled" {% if settings.calculator.enabled %}checked{% endif %} /> Enabled</label>
+          <label>Default weight (kg)
+            <input type="number" name="default_weight_kg" step="0.1" min="0" value="{{ settings.calculator.default_weight_kg }}" />
+          </label>
+          <label>Max single dose (mg)
+            <input type="number" name="max_single_dose_mg" step="0.1" min="0" value="{{ settings.calculator.max_single_dose_mg }}" />
+          </label>
+          <label>Rounding step (mg)
+            <input type="number" name="rounding_step_mg" step="0.1" min="0" value="{{ settings.calculator.rounding_step_mg }}" />
+          </label>
+        </div>
+
+        <div>
+          <h3>Installed algorithms</h3>
+          <ul>
+            {% for algorithm in algorithms %}
+            <li>
+              {{ algorithm.title }} (id: {{ algorithm.id }}, v{{ algorithm.version }})
+              &nbsp;<a href="{{ url_for('algorithm_editor_edit', algorithm_id=algorithm.id) }}">Edit</a>
+            </li>
+            {% endfor %}
+          </ul>
+          <p style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a href="{{ url_for('algorithm_editor_new') }}"
+               style="display:inline-block;padding:0.5rem 0.9rem;background:#1f6feb;color:#fff;border-radius:6px;text-decoration:none;font-size:0.92rem;">
+              + New algorithm
+            </a>
+            <a href="{{ url_for('algorithm_manager') }}"
+               style="display:inline-block;padding:0.5rem 0.9rem;background:#f1f1f1;color:#333;border:1px solid #888;border-radius:6px;text-decoration:none;font-size:0.92rem;">
+              Manage algorithms
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary">Save settings</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    async function uploadFile(endpoint, file, statusElementId, onSuccess, extraFields) {
+      const statusElement = document.getElementById(statusElementId);
+      const body = new FormData();
+      body.append('file', file);
+      if (extraFields) {
+        Object.entries(extraFields).forEach(([key, value]) => {
+          body.append(key, value);
+        });
+      }
+      statusElement.textContent = `Uploading ${file.name}...`;
+
+      try {
+        const response = await fetch(endpoint, { method: 'POST', body });
+        const result = await response.json();
+
+        if (!response.ok) {
+          statusElement.textContent = `Error: ${result.error || 'Upload failed'}`;
+          statusElement.style.color = '#b00020';
+          return;
+        }
+
+        statusElement.textContent = `Uploaded: ${result.stored_path || file.name}`;
+        statusElement.style.color = '#0a7a2f';
+        if (onSuccess) onSuccess(result);
+      } catch (err) {
+        statusElement.textContent = `Error: ${err}`;
+        statusElement.style.color = '#b00020';
+      }
+    }
+
+    function wireDropzone(dropzoneId, inputId, endpoint, statusId, onSuccess, getExtraFields) {
+      const zone = document.getElementById(dropzoneId);
+      const input = document.getElementById(inputId);
+
+      zone.addEventListener('click', () => input.click());
+      input.addEventListener('change', () => {
+        if (input.files && input.files.length > 0) {
+          const extraFields = getExtraFields ? getExtraFields() : null;
+          uploadFile(endpoint, input.files[0], statusId, onSuccess, extraFields);
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        zone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          zone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        zone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          zone.classList.remove('dragover');
+        });
+      });
+
+      zone.addEventListener('drop', (event) => {
+        const files = event.dataTransfer.files;
+        if (files && files.length > 0) {
+          const extraFields = getExtraFields ? getExtraFields() : null;
+          uploadFile(endpoint, files[0], statusId, onSuccess, extraFields);
+        }
+      });
+    }
+
+    wireDropzone('algorithmDrop', 'algorithmFile', '{{ url_for("upload_algorithm") }}', 'algorithmStatus');
+    wireDropzone(
+      'algorithmMediaDrop',
+      'algorithmMediaFile',
+      '{{ url_for("upload_algorithm_media") }}',
+      'algorithmMediaStatus',
+      null,
+      () => ({
+        algorithm_id: document.getElementById('algorithmMediaAlgorithmId').value,
+        audience: document.getElementById('algorithmMediaAudience').value,
+        title: document.getElementById('algorithmMediaTitle').value,
+      })
+    );
+    wireDropzone('keywordDrop', 'keywordFile', '{{ url_for("upload_keyword") }}', 'keywordStatus', (result) => {
+      const keywordPath = document.getElementById('wakeWordKeywordPath');
+      if (result.stored_path && keywordPath) keywordPath.value = result.stored_path;
+    });
+    wireDropzone('guidelinesDrop', 'guidelinesFile', '{{ url_for("upload_guidelines") }}', 'guidelinesStatus');
+  </script>
+</body>
+</html>

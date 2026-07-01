@@ -1,0 +1,6 @@
+flask>=3.0.0
+pvporcupine>=3.0.0
+pvrecorder>=1.2.2
+faster-whisper>=1.0.0
+numpy>=1.24.0
+python-dotenv>=1.0.0

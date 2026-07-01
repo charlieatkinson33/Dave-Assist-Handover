@@ -1,0 +1,28 @@
+{
+  "id": "anaphylaxis-adult",
+  "title": "Anaphylaxis Adult",
+  "version": "1.0",
+  "approved_on": "2026-03-27",
+  "aliases": [
+    "Anaphylaxis"
+  ],
+  "media": [
+    {
+      "filename": "Anaphylaxis.png",
+      "title": "Anaphylaxis",
+      "audience": "all"
+    }
+  ],
+  "steps": [],
+  "branches": [
+    {
+      "id": "refractory-anaphylaxis-adult",
+      "label": "Refractory Anaphylaxis Adult",
+      "aliases": [
+        "refractory"
+      ],
+      "media": [],
+      "steps": []
+    }
+  ]
+}

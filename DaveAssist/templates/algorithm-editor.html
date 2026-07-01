@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% if algorithm %}Edit: {{ algorithm.title }}{% else %}New Algorithm{% endif %} — DaveAssist</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Arial, sans-serif; margin: 1.25rem; max-width: 1020px; }
+    h1, h2, h3, h4 { margin: 0.25rem 0 0.6rem; }
+    p { margin: 0.35rem 0; }
+
+    .card {
+      border: 1px solid #d8d8d8; border-radius: 10px; padding: 1rem;
+      background: #fff; margin-bottom: 1rem;
+    }
+    .hint { color: #555; font-size: 0.92rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem 1rem; }
+
+    label { display: block; margin-top: 0.5rem; font-size: 0.95rem; font-weight: 600; }
+    label > input[type="text"],
+    label > input[type="date"],
+    label > textarea,
+    label > select {
+      display: block; width: 100%; padding: 0.4rem 0.5rem; margin-top: 0.2rem;
+      border: 1px solid #bcbcbc; border-radius: 6px; box-sizing: border-box;
+      font-weight: normal; font-size: 0.93rem;
+    }
+    textarea { resize: vertical; }
+
+    button { padding: 0.5rem 0.9rem; border-radius: 6px; border: 1px solid #888; background: #f1f1f1; cursor: pointer; font-size: 0.9rem; }
+    button.primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+    button.danger  { background: #fff; color: #b00020; border-color: #c44; }
+    button.sm      { padding: 0.22rem 0.5rem; font-size: 0.82rem; }
+    button:disabled { opacity: 0.55; cursor: default; }
+
+    #saveBanner {
+      border-radius: 8px; padding: 0.6rem 1rem; margin-bottom: 0.9rem; display: none;
+      white-space: pre-line;
+    }
+    #saveBanner.ok  { background: #d4f5d4; color: #0a6b0a; border: 1px solid #8be08b; display: block; }
+    #saveBanner.err { background: #fde8e8; color: #8b0000; border: 1px solid #f0a0a0; display: block; }
+
+    .mode-row { display: flex; gap: 1.8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .mode-row label { margin: 0; font-weight: normal; font-size: 0.95rem; display: flex; gap: 0.3rem; align-items: center; }
+
+    .media-entry {
+      display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+      border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.5rem 0.7rem;
+      margin-bottom: 0.5rem; background: #fafafa;
+    }
+    .media-entry .media-thumb {
+      width: 72px; height: 48px; object-fit: cover; border-radius: 4px;
+      border: 1px solid #ccc; flex-shrink: 0;
+    }
+    .media-entry .me-filename { flex: 2 1 160px; }
+    .media-entry .me-title    { flex: 2 1 140px; }
+    .media-entry .me-audience { flex: 0 0 auto; padding: 0.38rem 0.5rem; border: 1px solid #bcbcbc; border-radius: 5px; font-size: 0.9rem; }
+    .media-entry input[type="text"] {
+      padding: 0.38rem 0.45rem; border: 1px solid #bcbcbc; border-radius: 5px;
+      font-size: 0.9rem; box-sizing: border-box; width: 100%;
+    }
+
+    .step-row {
+      border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.55rem 0.7rem;
+      margin-bottom: 0.45rem; background: #fafafa;
+    }
+    .step-main {
+      display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;
+    }
+    .step-main .step-text {
+      flex: 1 1 200px; padding: 0.35rem 0.45rem; border: 1px solid #bcbcbc;
+      border-radius: 5px; font-size: 0.93rem;
+    }
+    .step-main .step-audience {
+      padding: 0.35rem 0.45rem; border: 1px solid #bcbcbc; border-radius: 5px;
+      font-size: 0.88rem;
+    }
+    .step-extras {
+      margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed #d4d4d4;
+      display: grid; gap: 0.45rem;
+    }
+    .step-extras .extras-label {
+      font-size: 0.86rem; font-weight: 600; margin-bottom: 0.15rem; display: block;
+    }
+    .step-media-row {
+      display: flex; gap: 0.4rem; align-items: center;
+    }
+    .step-media-row .step-media {
+      flex: 1; padding: 0.35rem 0.45rem; border: 1px solid #bcbcbc;
+      border-radius: 5px; font-size: 0.9rem;
+    }
+    .step-media-preview {
+      width: 72px; height: 48px; object-fit: cover; border-radius: 4px;
+      border: 1px solid #ccc; flex-shrink: 0; display: none;
+    }
+    .step-extras .step-aliases {
+      width: 100%; padding: 0.35rem 0.45rem; border: 1px solid #bcbcbc;
+      border-radius: 5px; font-size: 0.9rem; box-sizing: border-box; resize: vertical;
+    }
+
+    .branch-card {
+      border: 2px solid #a8c4f0; border-radius: 10px; padding: 1rem;
+      background: #f4f8ff; margin-bottom: 1rem;
+    }
+    .branch-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .branch-steps-list { margin-top: 0.4rem; }
+
+    .action-bar {
+      position: sticky; bottom: 0; background: #fff; border-top: 1px solid #ddd;
+      padding: 0.7rem 0; display: flex; gap: 0.8rem; align-items: center;
+      margin-top: 1rem;
+    }
+    #saveSpinner { font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+
+<h1>{% if algorithm %}Edit Algorithm{% else %}New Algorithm{% endif %}</h1>
+<p>
+  <a href="{{ url_for('settings_page') }}">← Settings</a>
+  &nbsp;|&nbsp;
+  <a href="{{ url_for('index') }}">Home</a>
+  {% if algorithm %}
+  &nbsp;|&nbsp;
+  <a href="{{ url_for('algorithm_detail', algorithm_id=algorithm.id) }}">View algorithm</a>
+  {% endif %}
+</p>
+
+<div id="saveBanner"></div>
+
+<div class="card">
+  <h2>Basic information</h2>
+  <div class="grid-2">
+    <label>Title *
+      <input type="text" id="algTitle" placeholder="e.g. CICO / Difficult Airway" oninput="syncId()" />
+    </label>
+    <label>ID <span style="font-weight:normal;font-size:0.85rem;">(auto-generated · URL-safe · unique)</span>
+      <input type="text" id="algId" placeholder="e.g. cico-difficult-airway" />
+    </label>
+    <label>Version
+      <input type="text" id="algVersion" value="1.0" placeholder="1.0" />
+    </label>
+    <label>Approved on
+      <input type="date" id="algApprovedOn" />
+    </label>
+  </div>
+  <label>Voice aliases &mdash; words / phrases Whisper can match to open this algorithm, one per line
+    <textarea id="algAliases" rows="4"
+      placeholder="cico&#10;difficult airway&#10;cannot intubate cannot oxygenate"></textarea>
+  </label>
+</div>
+
+<div class="card">
+  <h2>Overview image(s)</h2>
+  <p class="hint">
+    Shown at the pathway-selection screen for branching algorithms, or as the main display image for flat algorithms.
+    Upload images first; then reference the filename here (or type it directly if you have already uploaded the file).
+  </p>
+  <div id="mediaList"></div>
+  <button type="button" onclick="addMediaEntry(null)">+ Add image</button>
+</div>
+
+<div class="card">
+  <h2>Algorithm content</h2>
+  <div class="mode-row">
+    <label>
+      <input type="radio" name="algMode" value="flat" checked onchange="onModeChange()" />
+      Flat &mdash; single pathway with numbered steps
+    </label>
+    <label>
+      <input type="radio" name="algMode" value="branching" onchange="onModeChange()" />
+      Branching &mdash; multiple selectable pathways
+    </label>
+  </div>
+
+  <div id="flatSection">
+    <h3>Steps</h3>
+    <p class="hint">
+      Each step is shown on its own screen. You can optionally attach an image, restrict to an audience,
+      and add voice aliases so the user can jump directly here by name.
+    </p>
+    <div id="stepsList"></div>
+    <button type="button" onclick="addStep(document.getElementById('stepsList'))">+ Add step</button>
+  </div>
+
+  <div id="branchSection" style="display:none;">
+    <p class="hint">
+      Each branch is a selectable pathway. Add a label, voice aliases, and the steps for that pathway.
+    </p>
+    <div id="branchesList"></div>
+    <button type="button" onclick="addBranch()">+ Add branch</button>
+  </div>
+</div>
+
+<div class="action-bar">
+  <button type="button" class="primary" id="saveBtn" onclick="saveAlgorithm()">Save algorithm</button>
+  <span id="saveSpinner" style="display:none;">Saving…</span>
+</div>
+
+<script>
+function slugify(s) {
+  return String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function todayDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function showBanner(msg, isErr) {
+  const el = document.getElementById('saveBanner');
+  el.textContent = msg;
+  el.className = isErr ? 'err' : 'ok';
+  if (!isErr) setTimeout(() => { if (el.className === 'ok') el.style.display = 'none'; }, 6000);
+}
+
+function getCurrentAlgoId() {
+  const id = document.getElementById('algId').value.trim();
+  return id || slugify(document.getElementById('algTitle').value.trim());
+}
+
+let _idManuallyEdited = false;
+document.getElementById('algId').addEventListener('input', () => { _idManuallyEdited = true; });
+
+function syncId() {
+  if (_idManuallyEdited) return;
+  document.getElementById('algId').value = slugify(document.getElementById('algTitle').value);
+}
+
+function onModeChange() {
+  const isFlat = document.querySelector('input[name="algMode"]:checked').value === 'flat';
+  document.getElementById('flatSection').style.display = isFlat ? '' : 'none';
+  document.getElementById('branchSection').style.display = isFlat ? 'none' : '';
+}
+
+function addMediaEntry(item) {
+  const entry = document.createElement('div');
+  entry.className = 'media-entry';
+
+  const filename  = item ? escHtml(item.filename  || '') : '';
+  const title     = item ? escHtml(item.title     || '') : '';
+  const audience  = (item && item.audience) ? item.audience : 'all';
+  const algoId    = getCurrentAlgoId();
+  const thumbSrc  = (item && item.filename && algoId)
+    ? escHtml(`/algorithm/${algoId}/media/${item.filename}`)
+    : '';
+
+  entry.innerHTML = `
+    ${thumbSrc
+      ? `<img class="media-thumb" src="${thumbSrc}" alt="" onerror="this.style.display='none'" />`
+      : `<div class="media-thumb" style="background:#ececec;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#999;">no img</div>`}
+    <div class="me-filename">
+      <div style="font-size:0.8rem;font-weight:600;margin-bottom:0.15rem;">Filename</div>
+      <input type="text" class="media-filename" placeholder="overview.png" value="${filename}"
+             oninput="refreshMediaThumb(this)" />
+    </div>
+    <div class="me-title">
+      <div style="font-size:0.8rem;font-weight:600;margin-bottom:0.15rem;">Display title</div>
+      <input type="text" class="media-title" placeholder="Overview image" value="${title}" />
+    </div>
+    <div>
+      <div style="font-size:0.8rem;font-weight:600;margin-bottom:0.15rem;">Audience</div>
+      <select class="me-audience">
+        <option value="all"${audience==='all'?' selected':''}>All</option>
+        <option value="adult"${audience==='adult'?' selected':''}>Adult</option>
+        <option value="child"${audience==='child'?' selected':''}>Child</option>
+      </select>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.3rem;align-self:flex-end;">
+      <button type="button" class="sm" onclick="pickMediaFile(this)">📎 Upload</button>
+      <button type="button" class="sm danger" onclick="this.closest('.media-entry').remove()">✕</button>
+    </div>
+    <input type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.pdf" style="display:none;"
+           onchange="onMediaFileChosen(this)" />
+  `;
+
+  document.getElementById('mediaList').appendChild(entry);
+}
+
+function pickMediaFile(btn) {
+  btn.closest('.media-entry').querySelector('input[type="file"]').click();
+}
+
+function refreshMediaThumb(input) {
+  const entry   = input.closest('.media-entry');
+  const thumb   = entry.querySelector('.media-thumb, div.media-thumb');
+  const algoId  = getCurrentAlgoId();
+  const val     = input.value.trim();
+  if (thumb.tagName === 'IMG') {
+    if (algoId && val) { thumb.src = `/algorithm/${algoId}/media/${val}`; thumb.style.display = ''; }
+    else               { thumb.style.display = 'none'; }
+  }
+}
+
+async function onMediaFileChosen(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const algoId = getCurrentAlgoId();
+  if (!algoId) { showBanner('Set a title or ID before uploading media.', true); return; }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('algorithm_id', algoId);
+  try {
+    const resp   = await fetch('/api/upload/asset', { method: 'POST', body: formData });
+    const result = await resp.json();
+    if (!resp.ok) { showBanner('Upload failed: ' + (result.error || resp.status), true); return; }
+
+    const entry = input.closest('.media-entry');
+    entry.querySelector('.media-filename').value = result.filename;
+    if (!entry.querySelector('.media-title').value.trim()) {
+      entry.querySelector('.media-title').value = result.filename.replace(/\.[^.]+$/, '');
+    }
+    let thumb = entry.querySelector('img.media-thumb');
+    if (!thumb) {
+      const placeholder = entry.querySelector('.media-thumb');
+      thumb = document.createElement('img');
+      thumb.className = 'media-thumb';
+      thumb.onerror = () => { thumb.style.display = 'none'; };
+      entry.replaceChild(thumb, placeholder);
+    }
+    thumb.src = result.media_url;
+    thumb.style.display = '';
+    showBanner(`Uploaded ${result.filename}`, false);
+  } catch (e) { showBanner('Upload error: ' + e, true); }
+}
+
+function createStepRow(step) {
+  const div       = document.createElement('div');
+  div.className   = 'step-row';
+
+  const text      = (typeof step === 'string') ? step : (step ? (step.text     || '') : '');
+  const mediaVal  = (step && typeof step === 'object')  ? (step.media    || '') : '';
+  const audience  = (step && typeof step === 'object')  ? (step.audience || 'all') : 'all';
+  const aliases   = (step && typeof step === 'object' && Array.isArray(step.aliases))
+                      ? step.aliases.join('\n') : '';
+  const hasExtras = mediaVal || audience !== 'all' || aliases;
+
+  div.innerHTML = `
+    <div class="step-main">
+      <input class="step-text" type="text" placeholder="Step text" value="${escHtml(text)}" />
+      <select class="step-audience">
+        <option value="all"${audience==='all'?' selected':''}>All audiences</option>
+        <option value="adult"${audience==='adult'?' selected':''}>Adult only</option>
+        <option value="child"${audience==='child'?' selected':''}>Child only</option>
+      </select>
+      <button type="button" class="sm" title="Show / hide image and alias fields"
+              onclick="toggleExtras(this)">⊕ Extras</button>
+      <button type="button" class="sm" title="Move up"   onclick="moveRow(this,-1)">↑</button>
+      <button type="button" class="sm" title="Move down" onclick="moveRow(this, 1)">↓</button>
+      <button type="button" class="sm danger" title="Remove step"
+              onclick="this.closest('.step-row').remove()">✕</button>
+    </div>
+    <div class="step-extras" ${hasExtras ? '' : 'style="display:none;"'}>
+      <div>
+        <span class="extras-label">Image filename</span>
+        <div class="step-media-row">
+          <input type="text" class="step-media"
+                 placeholder="photo.png  or  subfolder/photo.png"
+                 value="${escHtml(mediaVal)}" oninput="updateStepThumb(this)" />
+          <button type="button" class="sm" onclick="pickStepMedia(this)">📎 Upload</button>
+          <img class="step-media-preview" src="" alt="" />
+        </div>
+      </div>
+      <div>
+        <span class="extras-label">Voice aliases (one per line)</span>
+        <textarea class="step-aliases" rows="2"
+          placeholder="plan a&#10;tracheal intubation">${escHtml(aliases)}</textarea>
+      </div>
+    </div>
+    <input type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg" style="display:none;" />
+  `;
+
+  div.querySelector('input[type="file"]').addEventListener('change', function () {
+    if (this.files && this.files.length > 0) onStepFileChosen(this);
+  });
+
+  if (mediaVal) _refreshStepThumb(div.querySelector('.step-media'), div.querySelector('.step-media-preview'));
+
+  return div;
+}
+
+function addStep(container) {
+  container.appendChild(createStepRow(null));
+}
+
+function toggleExtras(btn) {
+  const extras = btn.closest('.step-row').querySelector('.step-extras');
+  extras.style.display = extras.style.display === 'none' ? '' : 'none';
+}
+
+function moveRow(btn, direction) {
+  const row    = btn.closest('.step-row');
+  const parent = row.parentElement;
+  if (direction < 0 && row.previousElementSibling) {
+    parent.insertBefore(row, row.previousElementSibling);
+  } else if (direction > 0 && row.nextElementSibling) {
+    parent.insertBefore(row.nextElementSibling, row);
+  }
+}
+
+function pickStepMedia(btn) {
+  btn.closest('.step-row').querySelector('input[type="file"]').click();
+}
+
+function _refreshStepThumb(mediaInput, thumbImg) {
+  const algoId = getCurrentAlgoId();
+  const val    = mediaInput.value.trim();
+  if (algoId && val) {
+    thumbImg.src          = `/algorithm/${algoId}/media/${val}`;
+    thumbImg.style.display = 'inline-block';
+    thumbImg.onerror       = () => { thumbImg.style.display = 'none'; };
+  } else {
+    thumbImg.style.display = 'none';
+  }
+}
+
+function updateStepThumb(input) {
+  _refreshStepThumb(input, input.closest('.step-extras').querySelector('.step-media-preview'));
+}
+
+async function onStepFileChosen(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const algoId = getCurrentAlgoId();
+  if (!algoId) { showBanner('Set a title or ID before uploading media.', true); return; }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('algorithm_id', algoId);
+  try {
+    const resp   = await fetch('/api/upload/asset', { method: 'POST', body: formData });
+    const result = await resp.json();
+    if (!resp.ok) { showBanner('Upload failed: ' + (result.error || resp.status), true); return; }
+
+    const stepRow    = input.closest('.step-row');
+    const mediaInput = stepRow.querySelector('.step-media');
+    const thumb      = stepRow.querySelector('.step-media-preview');
+    mediaInput.value   = result.filename;
+    thumb.src          = result.media_url;
+    thumb.style.display = 'inline-block';
+    thumb.onerror      = () => { thumb.style.display = 'none'; };
+    stepRow.querySelector('.step-extras').style.display = '';
+    showBanner(`Uploaded ${result.filename}`, false);
+  } catch (e) { showBanner('Upload error: ' + e, true); }
+}
+
+function createBranchCard(branch) {
+  const div         = document.createElement('div');
+  div.className     = 'branch-card';
+
+  const blabel  = branch ? escHtml(branch.label  || '') : '';
+  const bid     = branch ? escHtml(branch.id     || '') : '';
+  const baliases = (branch && Array.isArray(branch.aliases)) ? branch.aliases.join('\n') : '';
+
+  div.innerHTML = `
+    <div class="branch-header">
+      <h3 style="margin:0;">Branch</h3>
+      <button type="button" class="sm danger"
+              onclick="this.closest('.branch-card').remove()">✕ Remove branch</button>
+    </div>
+    <div class="grid-2">
+      <label>Branch label *
+        <input class="branch-label" type="text" value="${blabel}"
+               placeholder="e.g. Can ATI" oninput="syncBranchId(this)" />
+      </label>
+      <label>Branch ID <span style="font-weight:normal;font-size:0.82rem;">(auto-generated)</span>
+        <input class="branch-id" type="text" value="${bid}" placeholder="e.g. can-ati" />
+      </label>
+    </div>
+    <label>Voice aliases (one per line)
+      <textarea class="branch-aliases" rows="2"
+        placeholder="ati guidelines&#10;awake intubation">${escHtml(baliases)}</textarea>
+    </label>
+    <h4 style="margin-top:0.8rem;margin-bottom:0.3rem;">Steps</h4>
+    <div class="branch-steps-list"></div>
+    <button type="button" class="sm" style="margin-top:0.3rem;">+ Add step</button>
+  `;
+
+  const stepsContainer = div.querySelector('.branch-steps-list');
+  div.querySelector(':scope > button.sm').onclick = () => addStep(stepsContainer);
+
+  div.querySelector('.branch-id').addEventListener('input', function () {
+    this.dataset.manuallyEdited = 'true';
+  });
+
+  if (branch && Array.isArray(branch.steps)) {
+    branch.steps.forEach(s => stepsContainer.appendChild(createStepRow(s)));
+  }
+
+  return div;
+}
+
+function syncBranchId(labelInput) {
+  const card    = labelInput.closest('.branch-card');
+  const idInput = card.querySelector('.branch-id');
+  if (idInput.dataset.manuallyEdited === 'true') return;
+  idInput.value = slugify(labelInput.value);
+}
+
+function addBranch() {
+  document.getElementById('branchesList').appendChild(createBranchCard(null));
+}
+
+function readStepsFromContainer(container) {
+  const steps = [];
+  container.querySelectorAll(':scope > .step-row').forEach(row => {
+    const text     = row.querySelector('.step-text').value.trim();
+    if (!text) return;
+    const mediaVal = row.querySelector('.step-media').value.trim();
+    const audience = row.querySelector('.step-audience').value;
+    const aliases  = row.querySelector('.step-aliases').value
+                        .split('\n').map(s => s.trim()).filter(Boolean);
+
+    if (!mediaVal && audience === 'all' && aliases.length === 0) {
+      steps.push(text);
+    } else {
+      const step = { text };
+      if (mediaVal)          step.media    = mediaVal;
+      if (audience !== 'all') step.audience = audience;
+      if (aliases.length > 0) step.aliases  = aliases;
+      steps.push(step);
+    }
+  });
+  return steps;
+}
+
+function buildPayload() {
+  const title       = document.getElementById('algTitle').value.trim();
+  const id          = document.getElementById('algId').value.trim() || slugify(title);
+  const version     = document.getElementById('algVersion').value.trim() || '1.0';
+  const approved_on = document.getElementById('algApprovedOn').value || todayDate();
+  const aliases     = document.getElementById('algAliases').value
+                        .split('\n').map(s => s.trim()).filter(Boolean);
+
+  const media = [];
+  document.querySelectorAll('#mediaList .media-entry').forEach(entry => {
+    const filename = entry.querySelector('.media-filename').value.trim();
+    if (!filename) return;
+    media.push({
+      filename,
+      title:    entry.querySelector('.media-title').value.trim()    || filename,
+      audience: entry.querySelector('.me-audience').value,
+    });
+  });
+
+  const mode = document.querySelector('input[name="algMode"]:checked').value;
+
+  if (mode === 'flat') {
+    const steps = readStepsFromContainer(document.getElementById('stepsList'));
+    return { id, title, version, approved_on, aliases, media, steps };
+  } else {
+    const branches = [];
+    document.querySelectorAll('#branchesList > .branch-card').forEach(card => {
+      const blabel   = card.querySelector('.branch-label').value.trim();
+      const bid      = card.querySelector('.branch-id').value.trim() || slugify(blabel);
+      const baliases = card.querySelector('.branch-aliases').value
+                          .split('\n').map(s => s.trim()).filter(Boolean);
+      const bsteps   = readStepsFromContainer(card.querySelector('.branch-steps-list'));
+      branches.push({ id: bid, label: blabel, aliases: baliases, media: [], steps: bsteps });
+    });
+    return { id, title, version, approved_on, aliases, media, steps: [], branches };
+  }
+}
+
+async function checkMediaFiles(payload) {
+  const files = [];
+  (payload.media || []).forEach(m => { if (m.filename) files.push(m.filename); });
+  (payload.steps || []).forEach(s => { if (s && typeof s === 'object' && s.media) files.push(s.media); });
+  (payload.branches || []).forEach(b => {
+    (b.steps || []).forEach(s => { if (s && typeof s === 'object' && s.media) files.push(s.media); });
+  });
+
+  if (files.length === 0) return null;
+
+  const missing = [];
+  await Promise.all(files.map(async filename => {
+    const url = `/algorithm/${payload.id}/media/${filename}`;
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      if (!r.ok) missing.push(filename);
+    } catch (_) { missing.push(filename); }
+  }));
+  return missing.length > 0 ? missing : null;
+}
+
+async function saveAlgorithm() {
+  const payload = buildPayload();
+  if (!payload.title) { showBanner('Title is required.', true); return; }
+
+  const btn     = document.getElementById('saveBtn');
+  const spinner = document.getElementById('saveSpinner');
+  btn.disabled  = true;
+  spinner.style.display = '';
+
+  try {
+    spinner.textContent = 'Checking media…';
+    const missing = await checkMediaFiles(payload);
+    if (missing) {
+      showBanner(
+        `⚠ The following image(s) could not be found under assets/${payload.id}/  —  ` +
+        missing.join(', ') +
+        `\n\nMake sure the Algorithm ID matches the folder where you uploaded the files, ` +
+        `or re-upload the images with the correct ID set.`,
+        true
+      );
+      return;
+    }
+  } finally {
+    spinner.textContent = 'Saving…';
+  }
+
+  try {
+    const resp   = await fetch('/api/algorithm/save', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+    const result = await resp.json();
+
+    if (!resp.ok) {
+      showBanner('Error: ' + (result.error || 'Save failed'), true);
+      return;
+    }
+
+    document.getElementById('algId').value = result.algorithm_id;
+    _idManuallyEdited = true;
+
+    showBanner(`Saved "${payload.title}"  (id: ${result.algorithm_id})`, false);
+  } catch (e) {
+    showBanner('Save error: ' + e, true);
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+  }
+}
+
+(function init() {
+  document.getElementById('algApprovedOn').value = todayDate();
+
+  const algData = {{ algorithm | tojson if algorithm else 'null' }};
+  if (!algData) return;
+
+  document.getElementById('algTitle').value       = algData.title        || '';
+  document.getElementById('algId').value          = algData.id           || '';
+  document.getElementById('algVersion').value     = algData.version      || '1.0';
+  document.getElementById('algApprovedOn').value  = algData.approved_on  || todayDate();
+  document.getElementById('algAliases').value     = (algData.aliases || []).join('\n');
+  _idManuallyEdited = true;
+
+  (algData.media || []).forEach(m => addMediaEntry(m));
+
+  const hasBranches = Array.isArray(algData.branches) && algData.branches.length > 0;
+  if (hasBranches) {
+    document.querySelector('input[name="algMode"][value="branching"]').checked = true;
+    onModeChange();
+    algData.branches.forEach(b => {
+      document.getElementById('branchesList').appendChild(createBranchCard(b));
+    });
+  } else {
+    (algData.steps || []).forEach(s => {
+      document.getElementById('stepsList').appendChild(createStepRow(s));
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DaveAssist</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 1.5rem; max-width: 980px; background: #fff; transition: background 0.35s ease; }
+    body.va-listening  { background: #dbeafe; }
+    body.va-processing { background: #dcfce7; }
+    .va-badge {
+      position: fixed;
+      bottom: 1.1rem;
+      right: 1.1rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, background 0.3s ease;
+      z-index: 200;
+    }
+    body.va-listening  .va-badge { opacity: 1; background: #1a6fe0; }
+    body.va-processing .va-badge { opacity: 1; background: #12a050; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    button { padding: 0.55rem 0.9rem; border-radius: 6px; border: 1px solid #888; cursor: pointer; }
+    .primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+    .danger { background: #b3261e; color: #fff; border-color: #b3261e; }
+    #voiceStatus, #lastVoiceEvent { margin-top: 0.5rem; color: #333; }
+    .mono { font-family: Consolas, monospace; }
+    .muted { color: #555; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+    label { display: block; font-weight: 600; margin-top: 0.4rem; }
+    input, select { width: 100%; box-sizing: border-box; padding: 0.45rem; margin-top: 0.2rem; border: 1px solid #bcbcbc; border-radius: 6px; }
+    #doseResult { margin-top: 0.8rem; }
+    #voiceQuestion { margin-top: 0.6rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>DaveAssist</h1>
+  <p>
+    <a href="{{ url_for('settings_page') }}">Settings</a>
+    &nbsp;|&nbsp;
+    <a href="{{ url_for('algorithm_manager') }}">Manage algorithms</a>
+  </p>
+
+  <div class="card">
+    <h2>Voice listener</h2>
+    <div class="actions">
+      <button class="primary" id="startListener">Start listener</button>
+      <button class="danger" id="stopListener">Stop listener</button>
+      <button id="refreshStatus">Refresh status</button>
+    </div>
+    <p id="voiceStatus">Checking...</p>
+    <p id="lastVoiceEvent" class="mono"></p>
+    <p id="voiceQuestion"></p>
+    <div class="actions" id="clarifyActions" hidden>
+      <button id="clarifyAdult">Adult</button>
+      <button id="clarifyChild">Child</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Intent test (no voice)</h2>
+    <p class="muted">Use text to test algorithm matching without wake word or Whisper transcription.</p>
+    <form id="intentTestForm">
+      <label for="intentTestInput">Test request</label>
+      <input id="intentTestInput" type="text" placeholder="e.g. show me the als algorithm" required />
+      <div class="actions" style="margin-top: 0.8rem;">
+        <button type="submit" class="primary">Resolve from text</button>
+      </div>
+    </form>
+    <p id="intentTestResult" class="mono"></p>
+    <div class="actions" id="intentTestClarify" hidden>
+      <button id="intentTestAdult">Adult</button>
+      <button id="intentTestChild">Child</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Dose calculator (guideline-based)</h2>
+    <p class="muted">Reference support only. Verify with your approved local protocol.</p>
+    <form id="doseForm">
+      <div class="grid-2">
+        <div>
+          <label for="drugId">Drug</label>
+          <select id="drugId" required>
+            {% for drug in drugs %}
+            <option value="{{ drug.id }}">{{ drug.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="weightKg">Weight (kg)</label>
+          <input id="weightKg" type="number" step="0.1" min="0.1" required />
+        </div>
+        <div>
+          <label for="ageGroup">Age group</label>
+          <select id="ageGroup" required>
+            <option value="adult">Adult</option>
+            <option value="child">Child</option>
+          </select>
+        </div>
+        <div>
+          <label for="route">Route</label>
+          <input id="route" type="text" value="iv" />
+        </div>
+        <div>
+          <label for="context">Context</label>
+          <select id="context">
+            <option value="induction">Induction</option>
+            <option value="analgesia">Analgesia</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="margin-top: 0.8rem;">
+        <button type="submit" class="primary">Calculate dose</button>
+      </div>
+    </form>
+    <p id="doseResult" class="mono"></p>
+  </div>
+
+  <div class="card">
+    <h2>Current configuration</h2>
+    <p>Wake word enabled: <strong>{{ settings.assistant.wake_word_enabled }}</strong></p>
+    <p>Whisper model: <strong>{{ settings.stt.model }}</strong></p>
+    <p>Calculator enabled: <strong>{{ settings.calculator.enabled }}</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>Emergency algorithms</h2>
+    <ul>
+      {% for algorithm in algorithms %}
+      <li>
+        <a href="{{ url_for('algorithm_detail', algorithm_id=algorithm.id) }}">{{ algorithm.title }}</a>
+        (v{{ algorithm.version }})
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <script>
+    let lastEventId = 0;
+    let pendingIntentPhrase = '';
+
+    function setVoiceQuestion(question, showActions) {
+      const questionElement = document.getElementById('voiceQuestion');
+      const actionsElement = document.getElementById('clarifyActions');
+      questionElement.textContent = question || '';
+      actionsElement.hidden = !showActions;
+    }
+
+    async function submitClarification(answer) {
+      try {
+        await fetch('{{ url_for("voice_clarify") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answer }),
+        });
+      } catch (_) {
+      }
+    }
+
+    function setIntentTestClarify(show) {
+      document.getElementById('intentTestClarify').hidden = !show;
+    }
+
+    async function resolveIntentFromText(phrase, audience) {
+      const resultElement = document.getElementById('intentTestResult');
+      if (!phrase || !phrase.trim()) {
+        resultElement.textContent = 'Enter a test request first.';
+        return;
+      }
+
+      resultElement.textContent = 'Resolving...';
+      setIntentTestClarify(false);
+
+      try {
+        const payload = { phrase: phrase.trim() };
+        if (audience) payload.audience = audience;
+
+        const response = await fetch('{{ url_for("resolve_intent") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.matched) {
+          resultElement.textContent = data.message || data.error || 'No algorithm matched.';
+          return;
+        }
+
+        if (data.clarification_required) {
+          pendingIntentPhrase = phrase.trim();
+          resultElement.textContent = `${data.algorithm_title} matched. Adult or Child?`;
+          setIntentTestClarify(true);
+          return;
+        }
+
+        if (data.redirect) {
+          window.location.href = data.redirect;
+          return;
+        }
+
+        resultElement.textContent = `${data.algorithm_title} matched.`;
+      } catch (err) {
+        resultElement.textContent = `Error: ${err}`;
+      }
+    }
+
+    async function fetchVoiceStatus() {
+      const statusText = document.getElementById('voiceStatus');
+      const eventText = document.getElementById('lastVoiceEvent');
+      try {
+        const response = await fetch('{{ url_for("voice_status") }}');
+        const data = await response.json();
+        statusText.textContent = `Ready: ${data.ready} | Running: ${data.running} | ${data.readiness_message}`;
+        if (data.last_event) {
+          lastEventId = Math.max(lastEventId, data.last_event.event_id || 0);
+          eventText.textContent = `Last event #${data.last_event.event_id}: ${data.last_event.type} - ${data.last_event.message || ''}`;
+        }
+        if (data.conversation && data.conversation.state === 'awaiting_audience') {
+          setVoiceQuestion('Adult or Child?', true);
+        }
+      } catch (err) {
+        statusText.textContent = `Status error: ${err}`;
+      }
+    }
+
+    async function controlVoice(url) {
+      const response = await fetch(url, { method: 'POST' });
+      const result = await response.json();
+      await fetchVoiceStatus();
+      return result;
+    }
+
+    async function pollEvents() {
+      try {
+        const response = await fetch(`{{ url_for("voice_events") }}?since_event_id=${lastEventId}`);
+        const data = await response.json();
+        if (data.has_event && data.event) {
+          const ev = data.event;
+          lastEventId = ev.event_id || lastEventId;
+          document.getElementById('lastVoiceEvent').textContent = `Last event #${ev.event_id}: ${ev.type} - ${ev.message || ''}`;
+
+          if (ev.type === 'state_change') {
+            document.body.classList.remove('va-listening', 'va-processing');
+            const badge = document.getElementById('vaBadge');
+            if (ev.state === 'listening') {
+              document.body.classList.add('va-listening');
+              if (badge) badge.textContent = '\u25cf LISTENING';
+            } else if (ev.state === 'processing') {
+              document.body.classList.add('va-processing');
+              if (badge) badge.textContent = '\u25cf ACTIVE';
+            }
+          }
+
+          if (ev.type === 'clarification_requested' || ev.type === 'clarification_unmatched') {
+            setVoiceQuestion(ev.question || 'Adult or Child?', true);
+          }
+
+          if (ev.type === 'navigate') {
+            if (ev.action === 'home') { window.location.href = '/'; return; }
+            if (ev.action === 'back') { window.history.back(); return; }
+          }
+
+          if (ev.type === 'intent_matched' && ev.redirect) {
+            setVoiceQuestion('', false);
+            if (!ev.branch_id && ev.step_index == null) {
+              window.location.href = ev.redirect;
+            }
+            return;
+          }
+        }
+      } catch (_) {
+      }
+      window.setTimeout(pollEvents, 300);
+    }
+
+    document.getElementById('startListener').addEventListener('click', async () => {
+      await controlVoice('{{ url_for("voice_start") }}');
+    });
+
+    document.getElementById('stopListener').addEventListener('click', async () => {
+      await controlVoice('{{ url_for("voice_stop") }}');
+    });
+
+    document.getElementById('refreshStatus').addEventListener('click', fetchVoiceStatus);
+    document.getElementById('clarifyAdult').addEventListener('click', () => submitClarification('adult'));
+    document.getElementById('clarifyChild').addEventListener('click', () => submitClarification('child'));
+
+    document.getElementById('intentTestForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const phrase = document.getElementById('intentTestInput').value;
+      pendingIntentPhrase = phrase;
+      await resolveIntentFromText(phrase);
+    });
+
+    document.getElementById('intentTestAdult').addEventListener('click', async () => {
+      await resolveIntentFromText(pendingIntentPhrase, 'adult');
+    });
+
+    document.getElementById('intentTestChild').addEventListener('click', async () => {
+      await resolveIntentFromText(pendingIntentPhrase, 'child');
+    });
+
+    document.getElementById('doseForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const resultElement = document.getElementById('doseResult');
+      resultElement.textContent = 'Calculating...';
+
+      const payload = {
+        drug_id: document.getElementById('drugId').value,
+        weight_kg: Number(document.getElementById('weightKg').value),
+        age_group: document.getElementById('ageGroup').value,
+        route: document.getElementById('route').value,
+        context: document.getElementById('context').value,
+      };
+
+      try {
+        const response = await fetch('{{ url_for("calculate_dose") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          resultElement.textContent = `Error: ${data.error || 'Unable to calculate dose'}`;
+          return;
+        }
+        resultElement.textContent = `${data.drug_name} (${data.rule_label}) -> raw ${data.raw_dose_mg} mg, capped ${data.capped_dose_mg} mg, rounded ${data.rounded_dose_mg} mg`;
+      } catch (err) {
+        resultElement.textContent = `Error: ${err}`;
+      }
+    });
+
+    fetchVoiceStatus().then(() => pollEvents());
+  </script>
+
+  <div class="va-badge" id="vaBadge"></div>
+</body>
+</html>

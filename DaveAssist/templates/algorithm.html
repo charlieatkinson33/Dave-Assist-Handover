@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{% if active_branch %}{{ active_branch.label }} — {% endif %}{{ algorithm.title }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #0d1117;
+      color: #1a1a2e;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 840px;
+      margin: 0 auto;
+      background: #fff;
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: #1a1a2e;
+      color: #fff;
+      min-height: 3.2rem;
+    }
+    .home-btn {
+      color: #8ab4f8;
+      text-decoration: none;
+      font-size: 1.3rem;
+      line-height: 1;
+      flex-shrink: 0;
+      padding: 0.2rem;
+    }
+    .home-btn:hover { color: #fff; }
+    .header-titles { flex: 1; min-width: 0; }
+    .header-algo  { font-size: 0.72rem; color: #7a9cc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-branch { font-size: 0.97rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-counter { font-size: 0.8rem; color: #8ab4f8; white-space: nowrap; flex-shrink: 0; }
+
+    .progress-wrap { flex-shrink: 0; height: 3px; background: #2a2a3e; }
+    .progress-fill { height: 3px; background: #4f8ef7; transition: width 0.25s ease; }
+
+    .app-body {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-footer {
+      flex-shrink: 0;
+      padding: 0.55rem 0.75rem;
+      padding-bottom: calc(0.55rem + env(safe-area-inset-bottom));
+      border-top: 1px solid #e8e8e8;
+      background: #fff;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 0.9rem 0.5rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      display: block;
+    }
+    .nav-btn.primary   { background: #1f6feb; color: #fff; }
+    .nav-btn.primary:hover  { background: #1558c0; }
+    .nav-btn.secondary { background: #eef2ff; color: #1f6feb; }
+    .nav-btn.secondary:hover { background: #dce7ff; }
+    .nav-btn.icon-btn  { flex: 0 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    .nav-btn.disabled  { opacity: 0.3; pointer-events: none; }
+
+    .step-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 1.1rem 1.25rem 0.75rem;
+      gap: 0.85rem;
+    }
+    .step-text {
+      font-size: clamp(1.25rem, 4vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #1a1a2e;
+      flex-shrink: 0;
+    }
+    .step-image-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .step-image-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      display: block;
+    }
+
+    .branch-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1rem;
+      gap: 0.6rem;
+      overflow: hidden;
+    }
+    .branch-media-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      align-items: stretch;
+    }
+    .branch-media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .branch-media-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .branch-buttons { flex-shrink: 0; }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #999;
+      margin-bottom: 0.5rem;
+    }
+    .branch-grid {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 480px) {
+      .branch-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    }
+    .branch-btn {
+      display: block;
+      padding: 0.9rem 1.25rem;
+      border-radius: 10px;
+      border: 2px solid #1f6feb;
+      background: #fff;
+      color: #1f6feb;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.12s;
+    }
+    .branch-btn:hover  { background: #eef2ff; }
+    .branch-btn.active { background: #1f6feb; color: #fff; }
+    .branch-btn.active:hover { background: #1558c0; }
+
+    .flat-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1.25rem;
+      overflow: hidden;
+    }
+    .flat-media-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 0.6rem;
+    }
+    .flat-media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .flat-media-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .flat-steps {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      overflow: hidden;
+    }
+    .flat-step {
+      display: flex;
+      gap: 0.9rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      align-items: flex-start;
+      min-height: 0;
+    }
+    .flat-step:last-child { border-bottom: none; }
+    .flat-num {
+      flex-shrink: 0;
+      width: 2rem; height: 2rem;
+      border-radius: 50%;
+      background: #1f6feb;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flat-body { flex: 1; min-width: 0; }
+    .flat-body-text { font-size: 1rem; line-height: 1.4; color: #1a1a2e; font-weight: 500; }
+    .flat-body-img { margin-top: 0.4rem; max-width: 100%; max-height: 8rem; border-radius: 6px; border: 1px solid #e0e0e0; display: block; object-fit: contain; }
+
+    body { transition: background 0.35s ease; }
+    body.va-listening  { background: #00285a; }
+    body.va-processing { background: #003d16; }
+    .va-badge {
+      position: fixed;
+      bottom: 1.1rem;
+      right: 1.1rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, background 0.3s ease;
+      z-index: 200;
+    }
+    body.va-listening  .va-badge { opacity: 1; background: #1a6fe0; }
+    body.va-processing .va-badge { opacity: 1; background: #12a050; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  {% if active_branch and current_step is not none %}
+
+  <header class="app-header">
+    <a class="home-btn" href="{{ url_for('index') }}" title="Home">⌂</a>
+    <div class="header-titles">
+      <div class="header-algo">{{ algorithm.title }}</div>
+      <div class="header-branch">{{ active_branch.label }}</div>
+    </div>
+    <span class="header-counter">{{ step_index + 1 }}&thinsp;/&thinsp;{{ total_steps }}</span>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-fill" style="width:{{ ((step_index + 1) / total_steps * 100)|int }}%"></div>
+  </div>
+
+  <div class="app-body">
+    <div class="step-view">
+      <p class="step-text">{{ current_step.text }}</p>
+      {% if current_step.media %}
+      <div class="step-image-wrap">
+        <img src="{{ current_step.media }}" alt="{{ current_step.text }}" />
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <a href="{{ prev_url or '#' }}" class="nav-btn secondary{% if not prev_url %} disabled{% endif %}">← Prev</a>
+    {% if branches|length > 1 %}
+    <a href="{{ url_for('algorithm_detail', algorithm_id=algorithm.id) }}{% if audience %}?audience={{ audience }}{% endif %}"
+       class="nav-btn secondary icon-btn" title="Switch pathway">⇄</a>
+    {% endif %}
+    {% if next_url %}
+    <a href="{{ next_url }}" class="nav-btn primary">Next →</a>
+    {% else %}
+    <a href="{{ url_for('algorithm_detail', algorithm_id=algorithm.id) }}{% if audience %}?audience={{ audience }}{% endif %}" class="nav-btn primary">Done ✓</a>
+    {% endif %}
+  </footer>
+
+  {% elif branches %}
+
+  <header class="app-header">
+    <a class="home-btn" href="{{ url_for('index') }}" title="Home">⌂</a>
+    <div class="header-titles">
+      <div class="header-branch">{{ algorithm.title }}</div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <div class="branch-view">
+      {% if media_items %}
+      <div class="branch-media-wrap">
+        {% set media = media_items[0] %}
+        {% if media.type == 'pdf' %}
+          <iframe src="{{ media.url }}" title="{{ media.title }}"></iframe>
+        {% else %}
+          <img src="{{ media.url }}" alt="{{ media.title }}" />
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="branch-buttons">
+        <p class="section-label">Choose pathway</p>
+        <div class="branch-grid">
+          {% for b in branches %}
+          {% set burl = url_for('algorithm_detail', algorithm_id=algorithm.id, branch=b.id) %}
+          {% if audience %}{% set burl = burl + '&audience=' + audience %}{% endif %}
+          <a href="{{ burl }}" class="branch-btn">{{ b.label if b.label else b.id }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+
+  <header class="app-header">
+    <a class="home-btn" href="{{ url_for('index') }}" title="Home">⌂</a>
+    <div class="header-titles">
+      <div class="header-branch">{{ algorithm.title }}</div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <div class="flat-view">
+      {% if media_items %}
+      <div class="flat-media-wrap">
+        {% set media = media_items[0] %}
+        {% if media.type == 'pdf' %}
+          <iframe src="{{ media.url }}" title="{{ media.title }}"></iframe>
+        {% else %}
+          <img src="{{ media.url }}" alt="{{ media.title }}" />
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if algorithm.steps %}
+      <div class="flat-steps">
+        {% for step in algorithm.steps %}
+        <div class="flat-step">
+          <div class="flat-num">{{ loop.index }}</div>
+          <div class="flat-body">
+            {% if step is mapping %}
+            <div class="flat-body-text">{{ step.text }}</div>
+            {% if step.media %}
+            <img class="flat-body-img"
+                 src="{{ url_for('algorithm_media', algorithm_id=algorithm.id, filename=step.media) }}"
+                 alt="{{ step.text }}" />
+            {% endif %}
+            {% else %}
+            <div class="flat-body-text">{{ step }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% endif %}
+
+</div>
+
+  <script>
+    let _vNavLastId = 0;
+
+    async function _vNavInit() {
+      try {
+        const r = await fetch('/api/voice/status');
+        const d = await r.json();
+        _vNavLastId = (d.last_event && d.last_event.event_id) || 0;
+      } catch (_) {}
+      _vNavPoll();
+    }
+
+    function _applyVoiceState(state) {
+      document.body.classList.remove('va-listening', 'va-processing');
+      const badge = document.getElementById('vaBadge');
+      if (state === 'listening') {
+        document.body.classList.add('va-listening');
+        if (badge) badge.textContent = '\u25cf LISTENING';
+      } else if (state === 'processing') {
+        document.body.classList.add('va-processing');
+        if (badge) badge.textContent = '\u25cf ACTIVE';
+      }
+    }
+
+    async function _vNavPoll() {
+      try {
+        const r = await fetch('/api/voice/events?since_event_id=' + _vNavLastId);
+        const d = await r.json();
+        if (d.has_event && d.event) {
+          const ev = d.event;
+          _vNavLastId = ev.event_id || _vNavLastId;
+
+          if (ev.type === 'state_change') {
+            _applyVoiceState(ev.state);
+          }
+
+          if (ev.type === 'navigate') {
+            if (ev.action === 'home') { window.location.href = '/'; return; }
+            if (ev.action === 'back') { window.history.back(); return; }
+            if (ev.action === 'next') {
+              const btn = document.querySelector('a.nav-btn.primary');
+              if (btn) { window.location.href = btn.href; return; }
+            }
+          }
+
+          if (ev.type === 'intent_matched' && ev.redirect) {
+            if (ev.algorithm_id === '{{ algorithm.id }}') {
+              window.location.href = ev.redirect;
+            }
+            return;
+          }
+        }
+      } catch (_) {}
+      setTimeout(_vNavPoll, 300);
+    }
+
+    document.addEventListener('DOMContentLoaded', _vNavInit);
+  </script>
+
+  <div class="va-badge" id="vaBadge"></div>
+</body>
+</html>

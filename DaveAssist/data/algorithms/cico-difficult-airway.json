@@ -1,0 +1,64 @@
+{
+  "id": "cico-difficult-airway",
+  "title": "CICO / Difficult Airway",
+  "version": "1.0",
+  "approved_on": "2026-03-26",
+  "aliases": [
+    "cico algorithm",
+    "cico",
+    "difficult airway",
+    "difficult airway algorithm",
+    "cannot intubate cannot oxygenate",
+    "cannot intubate cannot oxygenate algorithm"
+  ],
+  "steps": [],
+  "media": [
+    {
+      "filename": "cico-difficult-airway.png",
+      "title": "CICO / Difficult Airway Overview",
+      "audience": "all"
+    }
+  ],
+  "branches": [
+    {
+      "id": "ati-appropriate",
+      "label": "Can ATI",
+      "aliases": [
+        "ati guidelines", "ati", "can ati", "ati technique",
+        "awake tracheal intubation", "awake intubation", "awake tracheal intubation guidelines",
+        "ati appropriate", "suitable for ati", "intubation guidelines"
+      ],
+      "media": [],
+      "steps": [
+        { "text": "DAS ATI Technique", "media": "das-ati/das-ati-technique.png" },
+        { "text": "Ergonomics for ATI", "media": "das-ati/ergonomics-for-ati.png" },
+        { "text": "Managing Procedural Complications", "media": "das-ati/managing-procedural-complications.png" },
+        { "text": "Management of Unsuccessful ATI in Adults", "media": "das-ati/management-of-unsuccessful-ati-in-adults.png", "audience": "adult" }
+      ]
+    },
+    {
+      "id": "ati-inappropriate",
+      "label": "Cannot ATI",
+      "aliases": [
+        "preparation checklist", "prep checklist", "cannot ati", "not ati",
+        "airway checklist", "intubation checklist", "rsi checklist", "checklist",
+        "pre-op checklist", "preop checklist", "airway preparation",
+        "ati inappropriate", "not suitable for ati", "cannot do ati"
+      ],
+      "media": [],
+      "steps": [
+        "RSI Indicated",
+        "Airway Team Brief",
+        "Plans A-D equipment check",
+        { "text": "Plan A — Tracheal Intubation", "media": "plan-a-d-equipiment/plan-a-trachael-intubation.png", "aliases": ["plan a", "plan a tracheal intubation", "tracheal intubation"] },
+        { "text": "Plan B — Supraglottic Airway Device", "media": "plan-a-d-equipiment/plan-b-supraglottic-airway-device.png", "aliases": ["plan b", "plan b supraglottic", "supraglottic airway", "sad"] },
+        { "text": "Plan C — Final Attempt at Facemask Ventilation", "media": "plan-a-d-equipiment/plan-c-final-attempt-at-facemask-ventilation.png", "aliases": ["plan c", "plan c facemask", "facemask ventilation"] },
+        { "text": "Plan D — Emergency Front of Neck Airway (FONA)", "media": "plan-a-d-equipiment/plan-d-emergency-front-of-neck-airway-efona.png", "aliases": ["plan d", "fona", "front of neck airway", "emergency front of neck", "efona", "plan d fona"] },
+        "Optimal patient positioning and staff equipment/ergonomics",
+        "Functioning waveform capnography",
+        "Deliverable pre-oxygenation strategy",
+        { "text": "Management of Unanticipated Difficult Tracheal Intubation", "media": "plan-a-d-equipiment/management-of-unanticipated-difficult-tracheal-intubation.png", "audience": "all", "aliases": ["unanticipated difficult intubation", "management overview", "overall algorithm"] }
+      ]
+    }
+  ]
+}
