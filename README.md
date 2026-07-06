@@ -194,6 +194,6 @@ Common optional fields:
   - More intuititive voice navigation
   - Porting to Raspberry pi and AI hat 2
   - POTENTIALLY(And that in caps because its risky) a live QnA system with generative AI. However, this requires building a very very effective RAG that runs on limited hardware, quite difficult to get right, lots of ways it can go wrong. Generative AI, after all, is generative, not deterministic. 
-  - Porcupine wakeword can be free, create a non production account, download it very quickly and once your account is deleted, your wakeword will still work - no need to pay their fees.
+  - In June porcupine moved over to an entirely enterprise setup - meaning money. Gonna have to move to another wakeword system, openwakeword is apparently quite good and free.
   - In this code are the foundations for a drug calculation system, I never finished it, but it's quite simple.
   - As a general rule, I'd use the uploader for new 'algorithms'. It's just easier than trying to do it manually. Follow all naming conventions as are in the examples, it's quite specific.
